@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محوّل هدهد - تحويل مواقع Google إلى Hudhud</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#333;background:#f8f9fa;font:16px/1.65 system-ui,Tahoma,sans-serif}
+main{max-width:900px;margin:auto;padding:48px 20px 56px}
+
+header{background:#f8f9fa;color:#333;border-radius:0;padding:40px 20px;position:relative;overflow:hidden;box-shadow:none;text-align:center;border-bottom:1px solid #e0e0e0}
+header:after{display:none}
+h1{font-size:clamp(2rem,7vw,3.5rem);margin:8px 0;line-height:1.2}
+h2,p{margin:0}
+header p{color:#666;margin-top:14px}
+.route{color:#1976d2;font-weight:700;display:flex;align-items:center;gap:8px}
+
+.card{background:white;padding:26px;border:1px solid #e0e0e0;border-radius:22px;margin-top:18px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.card.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:18px}
+.stat-box{background:linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);padding:16px;border-radius:14px;border-left:4px solid #1976d2}
+.stat-box strong{display:block;font-size:24px;color:#1976d2}
+.stat-box span{display:block;color:#666;font-size:14px;margin-top:4px}
+
+label{display:block;font-weight:700;margin:12px 0 6px;color:#333}
+input,textarea,button,.button{font:inherit;border-radius:12px}
+input,textarea{width:100%;padding:10px 13px;border:1px solid #ddd;background:#f9f9f9;color:inherit;transition:all 0.3s ease}
+input:focus,textarea:focus{outline:none;border-color:#1976d2;background:#fff;box-shadow:0 0 0 3px #1976d220}
+textarea{resize:vertical;min-height:70px}
+
+button,.button{cursor:pointer;padding:10px 16px;font-weight:700;text-decoration:none;border:1px solid #bbdefb;color:#1976d2;background:#e3f2fd;transition:all 0.3s ease;display:inline-flex;align-items:center;gap:8px}
+button:hover,.button:hover{background:#bbdefb;border-color:#90caf9}
+button:active,.button:active{transform:scale(0.98)}
+button:disabled{opacity:.55;cursor:wait}
+
+.primary{background:#1976d2;color:white;border-color:#1976d2}
+.primary:hover{background:#1565c0;border-color:#1565c0}
+.danger{background:#c94c3f;color:white;border-color:#c94c3f}
+.danger:hover{background:#a63d31;border-color:#a63d31}
+.secondary{background:#f0f0f0;color:#333;border-color:#ddd}
+.secondary:hover{background:#e5e5e5}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.help{color:#999;font-size:.9rem;margin-top:7px}
+
+/* New Design - Tabs */
+.tabs{display:flex;gap:0;border-bottom:2px solid #e0e0e0;margin-bottom:20px;flex-wrap:wrap}
+.tabs button{background:none;border:none;border-bottom:3px solid transparent;padding:12px 20px;cursor:pointer;font-weight:600;font-size:15px;color:#999;transition:all 0.3s ease;margin-bottom:-2px}
+.tabs button:hover{color:#333}
+.tabs button.active{color:#1976d2;border-bottom-color:#1976d2}
+.tab-content[hidden]{display:none!important}
+
+/* Icon with Label */
+.icon-btn{display:flex;flex-direction:column;align-items:center;gap:2px}
+.icon-btn .icon{font-size:16px}
+.icon-btn .label{font-size:10px;font-weight:600;line-height:1}
+
+/* Export Info Box */
+.export-info{background:#e3f2fd;border:1px solid #90caf9;border-radius:12px;padding:14px;margin-top:16px;display:grid;gap:8px}
+.export-info strong{color:#1976d2;display:flex;gap:8px;align-items:center;font-weight:700}
+.export-info p{color:#555;font-size:14px;line-height:1.5;margin:0}
+.export-info p strong{display:inline;color:#1976d2;font-weight:700}
+#status{margin-top:12px;color:#1565c0;padding:10px;border-radius:8px;background:#e3f2fd;border-left:4px solid #1976d2}
+#status.error{color:#c62828;background:#ffebee;border-left-color:#d32f2f}
+#status.success{color:#1565c0;background:#e3f2fd;border-left-color:#1976d2}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #1976d2;outline-offset:3px}
+
+/* Guide Box */
+.guide-box{position:relative;background:#e3f2fd;border:1px solid #90caf9;border-radius:14px;margin-bottom:20px}
+.guide-box h2{color:#1976d2;font-size:1.3rem;margin-bottom:8px}
+.guide-subtitle{color:#666;font-size:0.95rem;margin-bottom:16px}
+.guide-steps{margin:16px 0;padding-right:24px;color:#333;line-height:1.8}
+.guide-steps li{margin-bottom:10px;color:#555}
+.guide-steps b{color:#1976d2;font-weight:700}
+.guide-note{background:#f5f5f5;padding:12px;border-radius:8px;border-right:4px solid #1976d2;color:#666;font-size:0.9rem;margin:16px 0}
+.close-guide{position:absolute;top:12px;right:12px;width:28px;height:28px;background:#fff;border:none;border-radius:50%;cursor:pointer;font-size:18px;color:#999;transition:all 0.3s}
+.close-guide:hover{background:#f0f0f0;color:#333}
+.btn-takeout{display:inline-block;background:#1976d2;color:white;padding:12px 24px;border-radius:50px;text-decoration:none;font-weight:700;margin-top:12px;transition:all 0.3s;border:none;cursor:pointer;text-align:center}
+.btn-takeout:hover{background:#1565c0;transform:translateY(-2px);box-shadow:0 4px 12px rgba(25,118,210,0.3)}
+
+.bulk{border-top:3px solid #e0e0e0;margin-top:32px;padding-top:20px}
+.file-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.file-row input{flex:1;min-width:220px}
+
+.tabs{display:flex;gap:8px;margin:16px 0;border-bottom:2px solid #dce8df}
+.tab-btn{padding:12px 20px;border:none;background:none;cursor:pointer;color:#628078;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.3s ease}
+.tab-btn.active{color:#1976d2;border-bottom-color:#1976d2}
+.tab-btn:hover{color:#1976d2}
+.tab-content{margin-top:16px}
+.tab-content[hidden]{display:none}
+
+.place-list{display:grid;gap:10px;margin-top:16px;max-height:600px;overflow-y:auto;padding:8px}
+.place{border:1px solid #e0e0e0;border-radius:14px;padding:13px;display:flex;align-items:center;gap:10px;justify-content:space-between;transition:all 0.3s ease}
+.place:hover{border-color:#90caf9;background:#f5f5f5}
+.place-name{font-weight:700;overflow-wrap:anywhere;flex:1}
+.place small{display:block;color:#999;font-size:12px;margin-top:4px;direction:ltr;text-align:left}
+.place input[type="checkbox"]{width:20px;height:20px;cursor:pointer;accent-color:#1976d2}
+.place button{white-space:nowrap;padding:6px 12px;font-size:14px}
+.place.done{background:#e3f2fd;border-color:#90caf9}
+.place.selected{background:#e3f2fd;border-color:#1976d2;box-shadow:0 0 0 2px #1976d230}
+
+.search-filter{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.search-filter input{flex:1;min-width:200px}
+.search-filter select{padding:10px;border:1px solid #ddd;border-radius:12px;background:#f9f9f9;color:inherit}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-content{background:white;border-radius:16px;padding:28px;max-width:500px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border:none;background:none;font-size:24px;cursor:pointer;color:#628078}
+.modal-close:hover{color:#1976d2}
+
+.icon{display:inline-block;width:20px;height:20px;vertical-align:middle}
+.count{font-weight:700;color:#1976d2;background:#e3f2fd;padding:4px 8px;border-radius:6px}
+
+@media(max-width:460px){
+  header,.card{padding:20px}
+  main{padding:18px 12px}
+  .actions>*{flex:1;text-align:center}
+  .card.stats{grid-template-columns:repeat(2,1fr)}
+  .tabs{flex-wrap:wrap}
+}
+
+.empty-state{text-align:center;padding:40px 20px;color:#628078}
+.empty-state svg{width:80px;height:80px;margin:0 auto 16px;opacity:0.5}
+</style>
+
+<main>
+<header>
+  <div class="route">📍 خرائط Google ← هدهد</div>
+  <h1>محوّل هدهد المتقدم</h1>
+  <p>حوّل مواقع Google إلى روابط Hudhud بسهولة وأضفها إلى مكتبتك</p>
+</header>
+
+<!-- Tabs -->
+<div class="card">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="single">🔗 تحويل موقع</button>
+    <button class="tab-btn" data-tab="bulk">📦 استيراد مجموعة</button>
+    <button class="tab-btn" data-tab="saved">💾 المواقع المحفوظة</button>
+  </div>
+
+  <!-- Tab: تحويل موقع واحد -->
+  <div id="tab-single" class="tab-content">
+    <form class="card" id="form">
+      <label for="source">رابط خرائط Google أو نص المشاركة</label>
+      <textarea id="source" dir="auto" required maxlength="8192" placeholder="الصق نص المشاركة أو رابط maps.app.goo.gl"></textarea>
+      <p class="help">إذا تضمن نص المشاركة اسم المكان، سيظهر تلقائيًا في النتيجة.</p>
+      <div class="actions">
+        <button type="submit" class="primary" id="convert">✓ تحويل إلى هدهد</button>
+        <button type="button" id="paste">📋 لصق</button>
+        <button type="button" id="example">🎯 تجربة مثال</button>
+        <button type="button" id="clear">🔄 تحويل جديد</button>
+      </div>
+      <p id="status" role="status" hidden></p>
+    </form>
+
+    <section class="card" id="result" hidden aria-labelledby="result-title">
+      <h2 id="result-title">✓ المكان جاهز</h2>
+      <label for="name">اسم المكان</label>
+      <input id="name" maxlength="250" dir="auto" placeholder="اكتب الاسم الذي حفظته في Google">
+      <p class="help" id="name-hint"></p>
+      <label for="output">نص المشاركة</label>
+      <textarea id="output" dir="auto" readonly rows="2"></textarea>
+      <div class="actions">
+        <button class="primary" id="copy">📋 نسخ الاسم والرابط</button>
+        <button id="link-only">🔗 نسخ الرابط فقط</button>
+        <button class="primary" id="add-to-saved">➕ إضافة إلى المكتبة</button>
+        <a class="button" id="open" target="_blank" rel="noopener noreferrer">🗺️ فتح في هدهد</a>
+      </div>
+      <p id="copy-status" role="status" hidden></p>
+    </section>
+  </div>
+
+  <!-- Tab: استيراد مجموعة -->
+  <div id="tab-bulk" class="tab-content" hidden>
+    <!-- How to Guide -->
+    <div class="card guide-box" id="how-to-guide">
+      <button class="close-guide" onclick="this.parentElement.style.display='none'">✕</button>
+      <h2>كيف أحصل على ملف المواقع من Google Takeout؟</h2>
+      <p class="guide-subtitle">خطوات مختصرة لاستخراج ملف المواقع المحفوظة.</p>
+
+      <ol class="guide-steps">
+        <li>افتح <b>Google Takeout</b> من الزر أدناه.</li>
+        <li>اضغط <b>إلغاء تحديد الكل</b>.</li>
+        <li>ابحث عن <b>"Saved" / المحفوظات</b> وحددها.</li>
+        <li>اضغط <b>الخطوة التالية</b> ثم اختر <b>إعدادات التصدير</b>.</li>
+        <li>اضغط <b>إنشاء عملية تصدير</b> وانتظر تجهيز الملف.</li>
+        <li>نزّل الملف وفك الضغط ثم اختر ملف المواقع بصيغة <b>JSON</b> أو <b>GeoJSON</b> في هذه الصفحة.</li>
+      </ol>
+
+      <p class="guide-note">💡 قد تختلف أسماء بعض الخيارات حسب لغة حساب Google.</p>
+
+      <a href="https://takeout.google.com" target="_blank" class="btn-takeout">فتح Google Takeout</a>
+    </div>
+
+    <div class="card bulk">
+      <h2>استيراد المواقع من Google Maps</h2>
+      <p class="help">اختر ملف <b>Saved Places.json</b> من Google Takeout لتحويل جميع المواقع مع أسمائها.</p>
+      <div class="file-row">
+        <input type="file" id="json-file" accept=".json,application/json">
+        <span class="count" id="bulk-count"></span>
+      </div>
+      <p id="bulk-status" role="status" hidden></p>
+
+      <div class="search-filter" hidden id="bulk-controls">
+        <input type="search" id="bulk-search" placeholder="🔎 بحث في المواقع...">
+        <select id="bulk-filter">
+          <option value="all">كل المواقع</option>
+          <option value="added">تم إضافتها</option>
+          <option value="pending">لم تُضف بعد</option>
+        </select>
+      </div>
+
+      <div class="actions" hidden id="bulk-actions">
+        <button type="button" id="bulk-select-all" class="secondary" style="flex:1">☑️ تحديد الكل</button>
+        <button type="button" id="bulk-add-all" class="primary" style="flex:1">➕ إضافة المحددة إلى المكتبة</button>
+      </div>
+
+      <div class="place-list" id="place-list" hidden></div>
+    </div>
+  </div>
+
+  <!-- Tab: المواقع المحفوظة -->
+  <div id="tab-saved" class="tab-content" hidden>
+    <div class="card stats" id="saved-stats" hidden>
+      <div class="stat-box">
+        <strong id="stat-total">0</strong>
+        <span>إجمالي المواقع</span>
+      </div>
+      <div class="stat-box">
+        <strong id="stat-selected">0</strong>
+        <span>محدد</span>
+      </div>
+    </div>
+
+    <div class="card" id="saved-container">
+      <div class="search-filter">
+        <input type="search" id="saved-search" placeholder="🔎 بحث في المواقع المحفوظة...">
+        <select id="saved-sort">
+          <option value="recent">الأحدث أولاً</option>
+          <option value="name">الاسم أ-ي</option>
+          <option value="oldest">الأقدم أولاً</option>
+        </select>
+      </div>
+
+      <div class="actions" id="saved-controls" hidden>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer">
+          <input type="checkbox" id="select-all-saved">
+          <span>تحديد الكل</span>
+        </label>
+        <button type="button" id="export-btn" class="primary">📥 تصدير جميع المواقع JSON</button>
+        <button type="button" id="copy-all-links" class="secondary">📋 نسخ جميع الروابط</button>
+        <button type="button" id="delete-selected" class="danger">🗑️ حذف المحددة</button>
+        <button type="button" id="open-all" class="primary">🌐 فتح الكل</button>
+        <button type="button" id="clear-all" class="danger">🗑️ مسح الكل</button>
+      </div>
+
+      <!-- Export Info Box -->
+      <div class="export-info" id="export-info" hidden>
+        <strong>💾 تصدير المواقع</strong>
+        <p><strong>اختر طريقة التصدير:</strong><br>
+        📥 <strong>تصدير جميع المواقع JSON</strong> - احفظ نسخة احتياطية من جميع المواقع<br>
+        📋 <strong>نسخ جميع الروابط</strong> - انسخ الروابط مباشرة للمشاركة</p>
+      </div>
+
+      <div class="place-list" id="saved-list"></div>
+      <div class="empty-state" id="empty-saved" hidden>
+        <p>📭 لم تضف أي مواقع حتى الآن</p>
+        <p class="help">ابدأ بتحويل مواقع من Google وأضفها إلى مكتبتك</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal('deleteModal')">×</button>
+    <h2>حذف المواقع</h2>
+    <p>هل أنت متأكد من حذف <span id="delete-count">0</span> موقع؟ هذا الإجراء لا يمكن التراجع عنه.</p>
+    <div class="actions">
+      <button onclick="closeModal('deleteModal')" class="secondary">الغاء</button>
+      <button onclick="confirmDelete()" class="danger">🗑️ حذف</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal('editModal')">×</button>
+    <h2>تعديل اسم الموقع</h2>
+    <label for="edit-name">الاسم الجديد:</label>
+    <input type="text" id="edit-name" maxlength="250" placeholder="اكتب الاسم الجديد">
+    <div class="actions" style="margin-top:16px">
+      <button onclick="closeModal('editModal')" class="secondary">الغاء</button>
+      <button onclick="confirmEdit()" class="primary">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+const get = id => document.getElementById(id);
+// 🔍 استخراج الاسم من GeoJSON أو أي صيغة - محسّن شامل
+function extractName(item, index) {
+  const candidates = [];
+
+  // 1️⃣ ابحث في properties (الأماكن الممكنة جميعاً)
+  if(item.properties && typeof item.properties === 'object') {
+    const p = item.properties;
+    // جميع المفاتيح الممكنة بالترتيب
+    candidates.push(
+      p.name, p.title, p.label, p.address,
+      p.formatted_address, p.placeName, p.placeTitle,
+      p.name_ar, p.title_ar, p['name:ar'], p['title:ar'],
+      p.description, p.note, p.comment,
+      p.location?.name, p.location?.address,
+      Object.values(p).find(v => typeof v === 'string' && v.trim().length > 2)
+    );
+  }
+
+  // 2️⃣ ابحث في المستوى الأساسي للعنصر
+  candidates.push(
+    item.name, item.title, item.label, item.address,
+    item.formatted_address, item.placeName, item.placeTitle,
+    item.description
+  );
+
+  // 3️⃣ ابحث في location و geometry
+  if(item.location && typeof item.location === 'object') {
+    candidates.push(item.location.name, item.location.address);
+  }
+  if(item.geometry?.location && typeof item.geometry.location === 'object') {
+    candidates.push(item.geometry.location.name, item.geometry.location.address);
+  }
+
+  // 4️⃣ جد أول قيمة صحيحة (غير فارغة وغير null)
+  for(let val of candidates) {
+    if(val === null || val === undefined) continue;
+    const str = String(val).trim();
+    if(str && str !== 'null' && str !== 'undefined' && str.length > 0) {
+      return str;
+    }
+  }
+
+  // 5️⃣ افتراضي فقط إذا لم تجد شيء
+  return `موقع ${index + 1}`;
+}
+
+// 🔍 دالة debugging لمعرفة صيغة الملف
+function debugJson(data) {
+  if(data.features && data.features.length > 0) {
+    console.log('📋 صيغة GeoJSON');
+    console.log('أول موقع:', data.features[0]);
+  } else if(data.savedPlaces && data.savedPlaces.length > 0) {
+    console.log('📋 صيغة Google Takeout');
+    console.log('أول موقع:', data.savedPlaces[0]);
+  } else if(data.places && data.places.length > 0) {
+    console.log('📋 صيغة Places');
+    console.log('أول موقع:', data.places[0]);
+  } else if(Array.isArray(data) && data.length > 0) {
+    console.log('📋 صيغة Array');
+    console.log('أول موقع:', data[0]);
+  }
+}
+const saveKey = 'hudhud-saved-places';
+const addedKey = 'hudhud-added-links';
+
+// ============= Utilities =============
+function getSaved() { return JSON.parse(localStorage.getItem(saveKey) || '[]'); }
+function getAdded() { return new Set(JSON.parse(localStorage.getItem(addedKey) || '[]')); }
+function setSaved(places) { localStorage.setItem(saveKey, JSON.stringify(places)); }
+function setAdded(set) { localStorage.setItem(addedKey, JSON.stringify([...set])); }
+
+function geohash(lat, lng) {
+  const alphabet='0123456789bcdefghjkmnpqrstuvwxyz';
+  const a=[-90,90], o=[-180,180];
+  let code='', v=0;
+  for(let bit=0;bit<60;bit++){
+    const c=bit%2?lat:lng, b=bit%2?a:o, m=(b[0]+b[1])/2, up=c>=m;
+    b[up?0:1]=m;
+    v=v*2+Number(up);
+    if(bit%5===4){code+=alphabet[v];v=0;}
+  }
+  return code;
+}
+
+function message(text, error = false, success = false) {
+  const el = get('status');
+  el.textContent = text;
+  el.classList.toggle('error', error);
+  el.classList.toggle('success', success);
+  el.hidden = !text;
+}
+
+// ============= Tab Navigation =============
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-content').forEach(el => el.hidden = true);
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    get(`tab-${tab}`).hidden = false;
+    btn.classList.add('active');
+  });
+});
+
+// ============= Single Place Conversion =============
+const source = get('source'), nameField = get('name'), result = get('result');
+const output = get('output'), convert = get('convert');
+let currentLink = '', currentName = '';
+
+function updateOutput() {
+  output.value = [nameField.value.trim(), currentLink].filter(Boolean).join('\n');
+  get('copy').disabled = !nameField.value.trim();
+  get('copy-status').hidden = true;
+}
+
+async function run() {
+  result.hidden = true;
+  convert.disabled = true;
+  source.readOnly = true;
+  get('example').disabled = true;
+  get('paste').disabled = true;
+  message('جارٍ قراءة الرابط…');
+
+  try {
+    const response = await fetch('/api/convert', {method:'POST', body:source.value});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+
+    currentLink = data.link;
+    currentName = data.name;
+    nameField.value = currentName;
+    get('name-hint').textContent = currentName
+      ? 'يمكنك تعديله ليطابق الاسم الذي حفظته في Google.'
+      : 'لم يظهر اسم في الرابط. أضف اسم المكان لنسخه مع الرابط.';
+    get('open').href = currentLink;
+    updateOutput();
+    result.hidden = false;
+    message('');
+    result.scrollIntoView({block:'nearest'});
+  } catch (error) {
+    message(error instanceof TypeError ? 'تعذّر الاتصال. جرّب التحويل مجددًا.' : error.message, true);
+  } finally {
+    convert.disabled = false;
+    source.readOnly = false;
+    get('example').disabled = false;
+    get('paste').disabled = false;
+  }
+}
+
+get('form').addEventListener('submit', event => {event.preventDefault(); run();});
+source.addEventListener('input', () => {result.hidden = true; message('');});
+nameField.addEventListener('input', updateOutput);
+
+get('example').onclick = () => {
+  source.value = 'الرياض\nhttps://www.google.com/maps/place/Riyadh/data=!3d24.7136!4d46.6753';
+  run();
+};
+
+get('paste').onclick = async () => {
+  try {
+    source.value = (await navigator.clipboard.readText()).slice(0,8192);
+    source.dispatchEvent(new Event('input'));
+  } catch {
+    message('يمكنك اللصق يدويًا داخل الحقل.');
+  }
+  source.focus();
+};
+
+get('clear').onclick = () => {
+  source.value = '';
+  nameField.value = '';
+  currentLink = '';
+  result.hidden = true;
+  message('');
+  source.focus();
+};
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    get('copy-status').textContent = '✓ تم النسخ';
+    get('copy-status').hidden = false;
+    setTimeout(() => get('copy-status').hidden = true, 2000);
+  } catch {
+    get('copy-status').textContent = 'النص محدد ويمكنك نسخه يدويًا';
+    get('copy-status').hidden = false;
+  }
+}
+
+get('copy').onclick = () => copy([nameField.value.trim(), currentLink].join('\n'));
+get('link-only').onclick = () => copy(currentLink);
+
+get('add-to-saved').onclick = () => {
+  if(!currentLink || !nameField.value.trim()) {
+    message('يجب إدخال اسم للموقع', true);
+    return;
+  }
+
+  const places = getSaved();
+  const existing = places.find(p => p.link === currentLink);
+
+  if(existing) {
+    message('هذا الموقع موجود بالفعل في مكتبتك', true);
+    return;
+  }
+
+  places.push({
+    id: Date.now(),
+    name: nameField.value.trim(),
+    link: currentLink,
+    added: new Date().toISOString()
+  });
+
+  setSaved(places);
+  message('✓ تم إضافة الموقع إلى مكتبتك', false, true);
+  setTimeout(() => {
+    source.value = '';
+    nameField.value = '';
+    currentLink = '';
+    result.hidden = true;
+    message('');
+    updateSavedList();
+  }, 1500);
+};
+
+// ============= Bulk Import =============
+const fileInput = get('json-file'), placeList = get('place-list'), bulkStatus = get('bulk-status'), bulkCount = get('bulk-count');
+let bulkPlaces = [];
+
+function coords(item) {
+  const g=item.geometry?.location||item.geometry;
+  const l=item.location||item.position||item;
+  let lat=l.latitude ?? l.lat ?? g?.latitude ?? g?.lat ?? (l.latitudeE7!=null?l.latitudeE7/1e7:null);
+  let lng=l.longitude ?? l.lng ?? g?.longitude ?? g?.lng ?? (l.longitudeE7!=null?l.longitudeE7/1e7:null);
+  if((lat==null||lng==null)&&Array.isArray(g?.coordinates)){lng=g.coordinates[0];lat=g.coordinates[1];}
+  lat=Number(lat);lng=Number(lng);
+  return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?[lat,lng]:null;
+}
+
+function normalizePlaces(data) {
+  // استخرج الصفوف من أي صيغة
+  let rows = [];
+  if(Array.isArray(data)) {
+    rows = data;
+  } else if(data.features) {
+    rows = data.features;
+  } else if(data.savedPlaces) {
+    rows = data.savedPlaces;
+  } else if(data.places) {
+    rows = data.places;
+  } else if(data.locations) {
+    rows = data.locations;
+  }
+
+  let noCoords = 0;
+  const places = rows.map((item, i) => {
+    const c = coords(item);
+    if(!c) {
+      noCoords++;
+      return null;
+    }
+
+    const name = extractName(item, i);
+    return {
+      id: Date.now() + i,
+      name: name,
+      link: 'https://l.hudhud.sa/l/' + geohash(c[0], c[1]),
+      selected: false,
+      added: false
+    };
+  }).filter(Boolean);
+
+  console.log(`📂 الملف: ${rows.length} | بدون إحداثيات: ${noCoords} | متوفر: ${places.length}`);
+  window.bulkImportStats = { total: rows.length, noCoords, valid: places.length };
+  return places;
+}
+
+function renderBulkPlaces() {
+  const added = getAdded();
+  const saved = getSaved();
+  placeList.innerHTML = '';
+  let duplicates = 0;
+  let rendered = 0;
+  const seen = new Set();
+
+  bulkPlaces.forEach(place => {
+    if(seen.has(place.link)) {
+      duplicates++;
+      return;
+    }
+    seen.add(place.link);
+    rendered++;
+
+    place.added = added.has(place.link);
+    const isSaved = saved.some(p => p.link === place.link);
+
+    const el = document.createElement('div');
+    el.className = 'place' + (place.added ? ' done' : '') + (place.selected ? ' selected' : '');
+    // دالة حماية من HTML injection
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    el.innerHTML = `
+      <input type="checkbox" class="place-check" ${place.selected ? 'checked' : ''}>
+      <div>
+        <div class="place-name">${esc(place.name)}</div>
+        <small>${esc(place.link)}</small>
+      </div>
+      <button type="button" class="add-btn">${isSaved ? '✓ محفوظ' : place.added ? '✓ مضاف' : '➕ إضافة'}</button>
+    `;
+
+    el.querySelector('.place-check').addEventListener('change', (e) => {
+      place.selected = e.target.checked;
+      updateBulkStats();
+    });
+
+    el.querySelector('.add-btn').addEventListener('click', () => {
+      if(isSaved || place.added) return;
+      window.open(place.link, '_blank', 'noopener');
+      added.add(place.link);
+      setAdded(added);
+      place.added = true;
+      el.classList.add('done');
+      el.querySelector('.add-btn').textContent = '✓ مضاف';
+      bulkStatus.textContent = '✓ تم تسجيل «' + place.name + '» كمضاف';
+      bulkStatus.hidden = false;
+    });
+
+    placeList.appendChild(el);
+  });
+
+  // إظهار الإحصائيات الكاملة
+  let msg = `📊 الإحصائيات: `;
+  if(window.bulkImportStats?.noCoords) {
+    msg += `${window.bulkImportStats.noCoords} بدون إحداثيات + `;
+  }
+  if(duplicates > 0) {
+    msg += `${duplicates} مكرر + `;
+  }
+  msg += `${rendered} متوفر للإضافة`;
+  bulkStatus.textContent = msg;
+  bulkStatus.hidden = false;
+
+  updateBulkStats();
+}
+
+function updateBulkStats() {
+  const selected = bulkPlaces.filter(p => p.selected && !p.added).length;
+  const remaining = bulkPlaces.filter(p => !p.added).length;
+  const added = bulkPlaces.filter(p => p.added).length;
+
+  get('bulk-add-all').disabled = selected === 0;
+  get('bulk-add-all').textContent = selected > 0 ? `➕ إضافة ${selected} موقع` : `➕ إضافة المواقع (${remaining})`;
+
+  let selectBtnText = `☑️ تحديد الكل (${remaining})`;
+  if(selected === remaining && remaining > 0) {
+    selectBtnText = '☐ إلغاء التحديد';
+  }
+  get('bulk-select-all').textContent = selectBtnText;
+
+  // إظهار عدد المواقع المضافة والمتبقية
+  const statusLine = `${added > 0 ? '✅ ' + added + ' مضافة | ' : ''}${remaining} متبقية`;
+  console.log(statusLine);
+}
+
+get('bulk-select-all').addEventListener('click', () => {
+  const shouldSelectAll = !get('bulk-select-all').textContent.includes('إلغاء');
+  bulkPlaces.forEach(p => {
+    if(!p.added) p.selected = shouldSelectAll;
+  });
+  document.querySelectorAll('#place-list .place-check').forEach(cb => {
+    if(!cb.closest('.place').classList.contains('done')) {
+      cb.checked = shouldSelectAll;
+    }
+  });
+  updateBulkStats();
+});
+
+get('bulk-add-all').addEventListener('click', () => {
+  const selected = bulkPlaces.filter(p => p.selected);
+  const added = getAdded();
+  const saved = getSaved();
+
+  selected.forEach(place => {
+    if(!added.has(place.link)) {
+      window.open(place.link, '_blank', 'noopener');
+      added.add(place.link);
+    }
+
+    // أضف إلى المكتبة المحفوظة
+    const existing = saved.find(p => p.link === place.link);
+    if(!existing) {
+      saved.push({
+        id: Date.now() + Math.random(),
+        name: place.name,
+        link: place.link,
+        added: new Date().toISOString()
+      });
+    }
+  });
+
+  setAdded(added);
+  setSaved(saved);
+  renderBulkPlaces();
+  updateSavedList();
+  bulkStatus.textContent = '✓ تم إضافة ' + selected.length + ' موقع إلى مكتبتك';
+  bulkStatus.hidden = false;
+});
+
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if(!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+    bulkPlaces = normalizePlaces(data);
+
+    if(!bulkPlaces.length) throw Error('لم أجد مواقع تحتوي على إحداثيات في الملف.');
+
+    bulkCount.textContent = `${bulkPlaces.length} موقع`;
+    let initMsg = `✅ تم استخراج ${bulkPlaces.length} موقع بنجاح`;
+    if(window.bulkImportStats?.noCoords) {
+      initMsg += ` (تم تخطي ${window.bulkImportStats.noCoords} بدون إحداثيات)`;
+    }
+    initMsg += `. اختر المواقع وأضفها إلى مكتبتك 👇`;
+    bulkStatus.textContent = initMsg;
+    bulkStatus.hidden = false;
+    get('bulk-controls').hidden = false;
+    get('bulk-actions').hidden = false;
+    placeList.hidden = false;
+    renderBulkPlaces();
+  } catch(e) {
+    bulkPlaces = [];
+    placeList.innerHTML = '';
+    bulkCount.textContent = '';
+    bulkStatus.textContent = e.message || 'تعذّر قراءة الملف';
+    bulkStatus.hidden = false;
+    bulkStatus.classList.add('error');
+  }
+});
+
+// Search/Filter for bulk
+get('bulk-search').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('#place-list .place').forEach(el => {
+    const name = el.querySelector('.place-name').textContent.toLowerCase();
+    el.style.display = name.includes(q) ? '' : 'none';
+  });
+});
+
+get('bulk-filter').addEventListener('change', (e) => {
+  document.querySelectorAll('#place-list .place').forEach(el => {
+    const isAdded = el.classList.contains('done');
+    if(e.target.value === 'added') el.style.display = isAdded ? '' : 'none';
+    else if(e.target.value === 'pending') el.style.display = !isAdded ? '' : 'none';
+    else el.style.display = '';
+  });
+});
+
+// ============= Saved Places Management =============
+function updateSavedList() {
+  const places = getSaved().sort((a, b) => new Date(b.added) - new Date(a.added));
+  const savedList = get('saved-list');
+  const emptySaved = get('empty-saved');
+  const savedStats = get('saved-stats');
+  const savedControls = get('saved-controls');
+
+  if(places.length === 0) {
+    savedList.innerHTML = '';
+    emptySaved.hidden = false;
+    savedStats.hidden = true;
+    savedControls.hidden = true;
+    return;
+  }
+
+  emptySaved.hidden = true;
+  savedStats.hidden = false;
+  savedControls.hidden = false;
+  get('export-info').hidden = false;
+
+  get('stat-total').textContent = places.length;
+
+  savedList.innerHTML = '';
+  places.forEach(place => {
+    const el = document.createElement('div');
+    el.className = 'place';
+    el.dataset.id = place.id;
+
+    // دالة حماية من HTML injection
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    el.innerHTML = `
+      <input type="checkbox" class="place-check" data-id="${place.id}">
+      <div style="flex:1">
+        <div class="place-name">${esc(place.name)}</div>
+        <small>${esc(place.link)}</small>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="edit-btn secondary icon-btn" data-id="${place.id}"><span class="icon">✏️</span><span class="label">تعديل</span></button>
+        <button type="button" class="copy-btn secondary icon-btn" data-id="${place.id}"><span class="icon">📋</span><span class="label">نسخ</span></button>
+        <button type="button" class="open-btn primary icon-btn" data-id="${place.id}"><span class="icon">🗺️</span><span class="label">فتح</span></button>
+      </div>
+    `;
+
+    el.querySelector('.place-check').addEventListener('change', updateSelectedCount);
+    el.querySelector('.edit-btn').addEventListener('click', () => openEditModal(place.id));
+    el.querySelector('.copy-btn').addEventListener('click', () => copy(place.link));
+    el.querySelector('.open-btn').addEventListener('click', () => window.open(place.link, '_blank'));
+
+    savedList.appendChild(el);
+  });
+
+  updateSelectedCount();
+}
+
+function updateSelectedCount() {
+  const checked = document.querySelectorAll('#saved-list .place-check:checked').length;
+  get('stat-selected').textContent = checked;
+  get('select-all-saved').indeterminate = checked > 0 && checked < getSaved().length;
+  get('select-all-saved').checked = checked === getSaved().length && getSaved().length > 0;
+}
+
+get('select-all-saved').addEventListener('change', (e) => {
+  document.querySelectorAll('#saved-list .place-check').forEach(cb => {
+    cb.checked = e.target.checked;
+  });
+  updateSelectedCount();
+});
+
+get('saved-search').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('#saved-list .place').forEach(el => {
+    const name = el.querySelector('.place-name').textContent.toLowerCase();
+    el.style.display = name.includes(q) ? '' : 'none';
+  });
+});
+
+get('saved-sort').addEventListener('change', (e) => {
+  let places = getSaved();
+
+  if(e.target.value === 'name') {
+    places = places.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  } else if(e.target.value === 'oldest') {
+    places = places.sort((a, b) => new Date(a.added) - new Date(b.added));
+  } else {
+    places = places.sort((a, b) => new Date(b.added) - new Date(a.added));
+  }
+
+  setSaved(places);
+  updateSavedList();
+});
+
+get('export-btn').addEventListener('click', () => {
+  const places = getSaved();
+  const data = {
+    exported: new Date().toISOString(),
+    count: places.length,
+    places: places.map(p => ({name: p.name, link: p.link}))
+  };
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `hudhud-places-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+get('copy-all-links').addEventListener('click', () => {
+  const places = getSaved();
+  const links = places.map(p => p.link).join('\n');
+  copy(links);
+});
+
+get('delete-selected').addEventListener('click', () => {
+  const selected = document.querySelectorAll('#saved-list .place-check:checked').length;
+  if(selected === 0) {
+    message('اختر المواقع المراد حذفها', true);
+    return;
+  }
+
+  get('delete-count').textContent = selected;
+  openModal('deleteModal');
+});
+
+get('open-all').addEventListener('click', () => {
+  const places = getSaved();
+  places.forEach(p => window.open(p.link, '_blank', 'noopener'));
+  message(`✓ تم فتح ${places.length} موقع`, false, true);
+});
+
+get('clear-all').addEventListener('click', () => {
+  const count = getSaved().length;
+  if(count === 0) {
+    message('لا توجد مواقع لمسحها', true);
+    return;
+  }
+
+  get('deleteModal').dataset.clearAll = 'true';
+  get('deleteModal').querySelector('h2').textContent = '⚠️ مسح جميع البيانات';
+  const pEl = get('deleteModal').querySelector('p');
+  pEl.innerHTML = `هل أنت متأكد من مسح جميع البيانات؟<br><strong>${count} موقع + سجل الاستيراد</strong><br>هذا الإجراء لا يمكن التراجع عنه.`;
+  openModal('deleteModal');
+});
+
+// ============= Modals =============
+let currentEditId = null;
+
+function openModal(id) {
+  get(id).classList.add('show');
+}
+
+function closeModal(id) {
+  get(id).classList.remove('show');
+}
+
+function openEditModal(id) {
+  currentEditId = id;
+  const place = getSaved().find(p => p.id === id);
+  if(!place) return;
+  get('edit-name').value = place.name;
+  openModal('editModal');
+}
+
+function confirmEdit() {
+  const newName = get('edit-name').value.trim();
+  if(!newName) {
+    message('اسم الموقع مطلوب', true);
+    return;
+  }
+
+  const places = getSaved();
+  const place = places.find(p => p.id === currentEditId);
+  if(place) {
+    place.name = newName;
+    setSaved(places);
+    updateSavedList();
+    closeModal('editModal');
+    message('✓ تم تحديث اسم الموقع', false, true);
+  }
+}
+
+function confirmDelete() {
+  const isClearAll = get('deleteModal').dataset.clearAll === 'true';
+
+  if(isClearAll) {
+    // مسح جميع البيانات
+    const count = getSaved().length;
+    setSaved([]);
+    setAdded(new Set());
+    updateSavedList();
+    bulkPlaces = [];
+    get('place-list').innerHTML = '';
+    get('bulk-controls').hidden = true;
+    get('bulk-actions').hidden = true;
+    get('bulk-count').textContent = '';
+    get('bulk-status').textContent = '';
+    get('bulk-status').hidden = true;
+    closeModal('deleteModal');
+    delete get('deleteModal').dataset.clearAll;
+    // استرجع رسالة الحذف الأصلية
+    get('deleteModal').querySelector('h2').textContent = 'حذف المواقع';
+    get('deleteModal').querySelector('p').innerHTML = `هل أنت متأكد من حذف <span id="delete-count">0</span> موقع؟ هذا الإجراء لا يمكن التراجع عنه.`;
+    message(`✓ تم مسح ${count} موقع وجميع سجلات الاستيراد`, false, true);
+  } else {
+    // حذف مواقع محددة
+    const selected = Array.from(document.querySelectorAll('#saved-list .place-check:checked'))
+      .map(cb => parseInt(cb.closest('.place').dataset.id, 10));
+
+    if(selected.length === 0) {
+      message('اختر المواقع المراد حذفها', true);
+      closeModal('deleteModal');
+      return;
+    }
+
+    let places = getSaved();
+    places = places.filter(p => !selected.includes(p.id));
+    setSaved(places);
+    updateSavedList();
+    closeModal('deleteModal');
+    message(`✓ تم حذف ${selected.length} موقع`, false, true);
+  }
+}
+
+// Close modals on background click
+document.querySelectorAll('.modal-overlay').forEach(modal => {
+  modal.addEventListener('click', (e) => {
+    if(e.target === modal) closeModal(modal.id);
+  });
+});
+
+// Initialize
+updateSavedList();
+</script>
+</html>

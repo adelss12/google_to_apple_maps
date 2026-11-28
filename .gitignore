@@ -1,0 +1,18 @@
+# Personal map exports — never commit
+*.json
+*.geojson
+*.kml
+*.kmz
+*.gpx
+
+# Google Takeout archives / extracted folders
+*.zip
+*.tgz
+*.tar.gz
+Takeout/
+takeout/
+
+# Local/editor files
+.DS_Store
+Thumbs.db
+.vscode/

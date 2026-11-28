@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>محوّل هدهد - تصميم موحد</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f5f5f7;
+            --fg: #1d1d1f;
+            --accent: #007aff;
+            --border: #e7e7ea;
+            --white: #fff;
+            --gray-light: #f2f2f7;
+            --gray-medium: #e7e7ea;
+            --text-secondary: #6e6e73;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+            color: var(--fg);
+            background: var(--bg);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        main {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .header-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--white);
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .header-content h1 {
+            font-size: 28px;
+            margin: 0 0 4px;
+            font-weight: 700;
+        }
+
+        .header-content p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        /* Section */
+        .section {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .section h2 {
+            margin: 0 0 20px;
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h2::before {
+            font-size: 24px;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .tabs button {
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            margin-bottom: -2px;
+        }
+
+        .tabs button:hover {
+            color: var(--fg);
+        }
+
+        .tabs button.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            background: var(--gray-light);
+            color: var(--fg);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            font-family: inherit;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            padding: 11px 17px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(0.96);
+        }
+
+        .btn-secondary {
+            background: var(--gray-light);
+            color: #0066d6;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecf1;
+        }
+
+        .btn-danger {
+            background: #fdf3f1;
+            color: #b42318;
+            border: 1px solid #ffd0d0;
+        }
+
+        .btn-danger:hover {
+            background: #ffeaea;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: var(--gray-light);
+            padding: 16px;
+            border-radius: 14px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .stat-box strong {
+            display: block;
+            font-size: 22px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .stat-box span {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Search & Filter */
+        .search-filter {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-filter input {
+            grid-column: 1;
+        }
+
+        .search-filter select {
+            grid-column: 2;
+        }
+
+        /* Places List */
+        .place-list {
+            display: grid;
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .place-item {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            background: var(--white);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 12px;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .place-item:hover {
+            background: #fbfbfd;
+            border-color: var(--accent);
+        }
+
+        .place-item input {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+        }
+
+        .place-info {
+            min-width: 0;
+        }
+
+        .place-name {
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .place-link {
+            font-size: 12px;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-top: 4px;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .place-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .place-actions button {
+            padding: 6px 12px;
+            font-size: 13px;
+            white-space: nowrap;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .place-actions .icon {
+            font-size: 16px;
+        }
+
+        .place-actions .label {
+            font-size: 10px;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            margin: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            main {
+                padding: 24px 16px;
+            }
+
+            .section {
+                padding: 16px;
+            }
+
+            .search-filter {
+                grid-template-columns: 1fr;
+            }
+
+            .search-filter input,
+            .search-filter select {
+                grid-column: 1;
+            }
+
+            .place-item {
+                grid-template-columns: auto 1fr;
+            }
+
+            .place-actions {
+                grid-column: 1 / -1;
+                margin-top: 8px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <!-- Header -->
+        <div class="header">
+            <div class="header-icon">🗺️</div>
+            <div class="header-content">
+                <h1>محوّل هدهد المتقدم</h1>
+                <p>حوّل مواقع Google إلى روابط Hudhud بسهولة وأضفها إلى مكتبتك</p>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div style="margin-bottom: 20px;">
+            <div class="tabs">
+                <button class="active">🔗 تحويل موقع</button>
+                <button>📦 استيراد مجموعة</button>
+                <button>💾 المواقع المحفوظة</button>
+            </div>
+        </div>
+
+        <!-- Section 1: Single Place -->
+        <div class="section">
+            <h2>تحويل موقع واحد</h2>
+            <div class="form-group">
+                <label>رابط خرائط Google أو نص المشاركة</label>
+                <textarea placeholder="الصق نص المشاركة أو رابط maps.app.goo.gl" rows="3"></textarea>
+            </div>
+            <div class="actions">
+                <button class="btn-primary">✓ تحويل إلى هدهد</button>
+                <button class="btn-secondary">📋 لصق</button>
+                <button class="btn-secondary">🎯 تجربة مثال</button>
+                <button class="btn-secondary">🔄 تحويل جديد</button>
+            </div>
+
+            <!-- Result Preview -->
+            <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
+                <h3 style="margin-top: 0;">✓ النتيجة</h3>
+                <div class="form-group">
+                    <label>اسم الموقع</label>
+                    <input type="text" placeholder="اسم الموقع المحول" value="الرياض">
+                </div>
+                <div class="form-group">
+                    <label>الرابط</label>
+                    <input type="text" readonly value="https://l.hudhud.sa/l/thp7q5y8kw0d">
+                </div>
+                <div class="actions">
+                    <button class="btn-primary">📋 نسخ الاسم والرابط</button>
+                    <button class="btn-secondary">🔗 نسخ الرابط فقط</button>
+                    <button class="btn-primary">➕ إضافة إلى المكتبة</button>
+                    <button class="btn-secondary">🗺️ فتح في هدهد</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Bulk Import -->
+        <div class="section">
+            <h2>استيراد مجموعة من Google Maps</h2>
+            <p style="color: var(--text-secondary); margin: 0 0 16px;">اختر ملف <strong>Saved Places.json</strong> من Google Takeout لتحويل جميع المواقع مع أسمائها.</p>
+
+            <div class="form-group">
+                <label>اختر الملف</label>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="file" accept=".json" style="flex: 1;">
+                    <span style="background: var(--gray-light); padding: 8px 12px; border-radius: 8px; white-space: nowrap; color: var(--accent); font-weight: 700;">55 موقع</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>🔎 بحث في المواقع</label>
+                <input type="text" placeholder="ابحث عن موقع...">
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+                <select style="flex: 1;">
+                    <option>كل المواقع</option>
+                    <option>تم إضافتها</option>
+                    <option>لم تُضف بعد</option>
+                </select>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <strong>55</strong>
+                    <span>إجمالي</span>
+                </div>
+                <div class="stat-box">
+                    <strong>12</strong>
+                    <span>مكرر</span>
+                </div>
+                <div class="stat-box">
+                    <strong>43</strong>
+                    <span>متوفر</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="actions">
+                <button class="btn-secondary" style="flex: 1;">☑️ تحديد الكل (43)</button>
+                <button class="btn-primary" style="flex: 1;">➕ إضافة المحددة إلى المكتبة</button>
+            </div>
+
+            <!-- Places List Preview -->
+            <div style="margin-top: 20px;">
+                <h3 style="margin: 0 0 12px; font-size: 15px;">قائمة المواقع:</h3>
+                <div class="place-list">
+                    <div class="place-item">
+                        <input type="checkbox">
+                        <div class="place-info">
+                            <div class="place-name">قاعة بيلسان للمناسبات</div>
+                            <div class="place-link">https://l.hudhud.sa/l/sguc0t1fwgde</div>
+                        </div>
+                        <div class="place-actions">
+                            <button class="btn-secondary"><span class="icon">✏️</span><span class="label">تعديل</span></button>
+                            <button class="btn-secondary"><span class="icon">📋</span><span class="label">نسخ</span></button>
+                            <button class="btn-secondary"><span class="icon">🗺️</span><span class="label">فتح</span></button>
+                        </div>
+                    </div>
+                    <div class="place-item">
+                        <input type="checkbox">
+                        <div class="place-info">
+                            <div class="place-name">ورشة ساره لأعمال الألمنيوم</div>
+                            <div class="place-link">https://l.hudhud.sa/l/th39tfmq574p</div>
+                        </div>
+                        <div class="place-actions">
+                            <button class="btn-secondary"><span class="icon">✏️</span><span class="label">تعديل</span></button>
+                            <button class="btn-secondary"><span class="icon">📋</span><span class="label">نسخ</span></button>
+                            <button class="btn-secondary"><span class="icon">🗺️</span><span class="label">فتح</span></button>
+                        </div>
+                    </div>
+                    <div class="place-item">
+                        <input type="checkbox">
+                        <div class="place-info">
+                            <div class="place-name">الشئون التنفيذية لوزارة الدفاع</div>
+                            <div class="place-link">https://l.hudhud.sa/l/th3hy23cn8gu</div>
+                        </div>
+                        <div class="place-actions">
+                            <button class="btn-secondary"><span class="icon">✏️</span><span class="label">تعديل</span></button>
+                            <button class="btn-secondary"><span class="icon">📋</span><span class="label">نسخ</span></button>
+                            <button class="btn-secondary"><span class="icon">🗺️</span><span class="label">فتح</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Saved Places -->
+        <div class="section">
+            <h2>المواقع المحفوظة</h2>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <strong>37</strong>
+                    <span>إجمالي المواقع</span>
+                </div>
+                <div class="stat-box">
+                    <strong>0</strong>
+                    <span>محدد</span>
+                </div>
+            </div>
+
+            <!-- Search & Filter -->
+            <div class="search-filter">
+                <input type="text" placeholder="🔎 بحث في المواقع...">
+                <select>
+                    <option>الأحدث أولاً</option>
+                    <option>الاسم أ-ي</option>
+                    <option>الأقدم أولاً</option>
+                </select>
+            </div>
+
+            <!-- Main Actions -->
+            <div class="actions">
+                <button class="btn-secondary">☑️ تحديد الكل</button>
+                <button class="btn-primary" style="font-weight: 700;">📥 تصدير جميع المواقع JSON</button>
+                <button class="btn-secondary">📋 نسخ جميع الروابط</button>
+                <button class="btn-danger">🗑️ حذف المحددة</button>
+                <button class="btn-primary">🌐 فتح الكل</button>
+                <button class="btn-danger">🗑️ مسح الكل</button>
+            </div>
+
+            <!-- Export Info -->
+            <div style="background: #f0f8ff; border: 1px solid #d0e8ff; border-radius: 12px; padding: 14px; margin-top: 16px; display: grid; gap: 8px;">
+                <div style="font-weight: 700; color: #0066d6; display: flex; gap: 8px; align-items: center;">
+                    <span>💾</span>
+                    <span>تصدير المواقع</span>
+                </div>
+                <div style="color: #5f6670; font-size: 14px; line-height: 1.5;">
+                    <strong>اختر طريقة التصدير:</strong><br>
+                    📥 <strong>تصدير جميع المواقع JSON</strong> - احفظ نسخة احتياطية من جميع المواقع<br>
+                    📋 <strong>نسخ جميع الروابط</strong> - انسخ الروابط مباشرة للمشاركة
+                </div>
+            </div>
+
+            <!-- Places List -->
+            <div style="margin-top: 20px;">
+                <div class="place-list">
+                    <div class="place-item">
+                        <input type="checkbox">
+                        <div class="place-info">
+                            <div class="place-name">فخامة الطالف للودجات السكنية</div>
+                            <div class="place-link">https://l.hudhud.sa/l/sgu9rcp7x7r8</div>
+                        </div>
+                        <div class="place-actions">
+                            <button class="btn-secondary">✏️ تعديل</button>
+                            <button class="btn-secondary">📋 نسخ</button>
+                            <button class="btn-primary">🗺️ فتح</button>
+                        </div>
+                    </div>
+                    <div class="place-item">
+                        <input type="checkbox">
+                        <div class="place-info">
+                            <div class="place-name">موول الإمارات</div>
+                            <div class="place-link">https://l.hudhud.sa/l/thrqbhege6s8</div>
+                        </div>
+                        <div class="place-actions">
+                            <button class="btn-secondary">✏️ تعديل</button>
+                            <button class="btn-secondary">📋 نسخ</button>
+                            <button class="btn-primary">🗺️ فتح</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
